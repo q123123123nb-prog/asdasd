@@ -1,0 +1,31 @@
+
+name: Build Nullscape Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Build plugin
+        run: mvn -B -f Plugin/pom.xml package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NullscapeSurvival-JAR
+          path: Plugin/target/*.jar
