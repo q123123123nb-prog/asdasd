@@ -1,5 +1,5 @@
 
-name: Build Nullscape Plugin
+name: Build Nullscape
 
 on:
   workflow_dispatch:
@@ -11,33 +11,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-          cache: maven
 
-      - name: Find and build plugin
+      - name: Extract plugin
         run: |
-          POM=$(find . -name pom.xml -not -path "*/target/*" | head -n 1)
+          unzip NullscapeSurvival-Plugin.zip -d plugin-source
+          find plugin-source -name pom.xml
 
+      - name: Build
+        run: |
+          POM=$(find plugin-source -name pom.xml | head -n 1)
           if [ -z "$POM" ]; then
-            echo "ERROR: pom.xml not found!"
-            echo "Repository files:"
-            find . -maxdepth 4 -type f
+            echo "pom.xml not found inside ZIP"
             exit 1
           fi
-
-          echo "Found: $POM"
-          mvn -B -f "$POM" clean package
+          mvn clean package -f "$POM"
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NullscapeSurvival-JAR
-          path: "**/target/*.jar"
+          name: Nullscape-JAR
+          path: plugin-source/**/target/*.jar
           if-no-files-found: error
